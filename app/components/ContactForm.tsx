@@ -9,6 +9,7 @@ type ContactFormCopy = {
   messageLabel: string;
   messagePlaceholder: string;
   submitLabel: string;
+  sendingLabel: string;
   orDirect: string;
   nameRequired: string;
   emailRequired: string;
@@ -16,6 +17,7 @@ type ContactFormCopy = {
   messageRequired: string;
   messageMinLength: string;
   submitted: string;
+  submitFallback: string;
 };
 
 function isValidEmail(email: string) {
@@ -26,12 +28,13 @@ export default function ContactForm({ copy }: { copy: ContactFormCopy }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [company, setCompany] = useState("");
   const [errors, setErrors] = useState<{
     name?: string;
     email?: string;
     message?: string;
   }>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "fallback">("idle");
 
   function validate() {
     const next: typeof errors = {};
@@ -49,14 +52,7 @@ export default function ContactForm({ copy }: { copy: ContactFormCopy }) {
     return next;
   }
 
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    const next = validate();
-    if (Object.keys(next).length > 0) {
-      setErrors(next);
-      return;
-    }
-    setErrors({});
+  function openMailtoFallback() {
     const subject = encodeURIComponent(
       name ? `Projektanfrage von ${name}` : "Projektanfrage",
     );
@@ -66,7 +62,30 @@ export default function ContactForm({ copy }: { copy: ContactFormCopy }) {
         .join("\n"),
     );
     window.location.href = `mailto:noel@fajanzen.de?subject=${subject}&body=${body}`;
-    setSubmitted(true);
+  }
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    const next = validate();
+    if (Object.keys(next).length > 0) {
+      setErrors(next);
+      return;
+    }
+    setErrors({});
+    setStatus("sending");
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, message, company }),
+      });
+      if (!res.ok) throw new Error("send_failed");
+      setStatus("sent");
+    } catch {
+      openMailtoFallback();
+      setStatus("fallback");
+    }
   }
 
   const inputBase =
@@ -74,15 +93,25 @@ export default function ContactForm({ copy }: { copy: ContactFormCopy }) {
 
   return (
     <div>
-      {submitted && (
+      {(status === "sent" || status === "fallback") && (
         <p
           role="status"
           className="mb-6 rounded-xl border border-emerald-200/30 bg-emerald-200/10 px-4 py-3 text-sm text-emerald-200"
         >
-          {copy.submitted}
+          {status === "sent" ? copy.submitted : copy.submitFallback}
         </p>
       )}
       <form onSubmit={handleSubmit} className="mt-8 space-y-4" noValidate>
+        <input
+          type="text"
+          name="company"
+          value={company}
+          onChange={(e) => setCompany(e.target.value)}
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          className="absolute -left-[9999px] h-0 w-0 opacity-0"
+        />
         <div className="grid gap-4 md:grid-cols-2">
           <div>
             <label
@@ -166,9 +195,10 @@ export default function ContactForm({ copy }: { copy: ContactFormCopy }) {
         <div className="flex flex-wrap items-center gap-4">
           <button
             type="submit"
-            className="group inline-flex items-center gap-2 rounded-full border border-emerald-200/70 bg-emerald-200/10 px-6 py-2.5 text-xs uppercase tracking-[0.3em] text-emerald-100 transition hover:border-emerald-200 hover:bg-emerald-200/20"
+            disabled={status === "sending"}
+            className="group inline-flex items-center gap-2 rounded-full border border-emerald-200/70 bg-emerald-200/10 px-6 py-2.5 text-xs uppercase tracking-[0.3em] text-emerald-100 transition hover:border-emerald-200 hover:bg-emerald-200/20 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {copy.submitLabel}
+            {status === "sending" ? copy.sendingLabel : copy.submitLabel}
             <span className="text-base transition group-hover:translate-x-1" aria-hidden="true">
               →
             </span>

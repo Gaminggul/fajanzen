@@ -1,0 +1,16 @@
+overrides:
+  "@types/react": 19.2.17
+  "@types/react-dom": 19.2.3
+  tar: ">=7.5.11"
+  js-yaml: ">=4.1.1"
+  minimatch: ">=10.2.3"
+  # @eslint/eslintrc still imports minimatch's old CJS default export (minimatch@^3.1.5);
+  # the modern ESM-only 10.x release breaks that import. Pin this chain to the latest
+  # patched 3.x, which already carries the ReDoS fix from 3.0.5+.
+  "@eslint/eslintrc>minimatch": "3.1.5"
+  # eslint and @eslint/eslintrc both hard-depend on ajv's v6 API (ajv@^6.14.0); nothing
+  # in this tree needs ajv 8. Pin to the newest 6.x release, which already carries the
+  # prototype-pollution fix from 6.12.3+.
+  ajv: "6.15.0"
+  flatted: ">=3.4.0"
+  postcss: ">=8.5.10"

@@ -100,6 +100,7 @@ type HomeCopy = {
       messageLabel: string;
       messagePlaceholder: string;
       submitLabel: string;
+      sendingLabel: string;
       orDirect: string;
       nameRequired: string;
       emailRequired: string;
@@ -107,6 +108,7 @@ type HomeCopy = {
       messageRequired: string;
       messageMinLength: string;
       submitted: string;
+      submitFallback: string;
     };
   };
   footer: {
@@ -569,7 +571,7 @@ export default function HomePage({
 
         <footer className="border-t border-white/10 px-6 py-6">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 text-sm text-slate-400">
-            <p>{copy.footer.copyright}</p>
+            <p>© {new Date().getFullYear()} {copy.footer.copyright}</p>
             <div className="flex gap-4">
               <Link
                 href={`/${locale}/impressum`}

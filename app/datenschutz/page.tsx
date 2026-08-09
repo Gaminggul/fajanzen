@@ -1,5 +1,7 @@
 import { permanentRedirect } from "next/navigation";
+import { resolveLocale } from "@/lib/resolveLocale";
 
-export default function DatenschutzRedirect() {
-  permanentRedirect("/en/datenschutz");
+export default async function DatenschutzRedirect() {
+  const locale = await resolveLocale();
+  permanentRedirect(`/${locale}/datenschutz`);
 }

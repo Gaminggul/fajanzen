@@ -1,5 +1,7 @@
 import { permanentRedirect } from "next/navigation";
+import { resolveLocale } from "@/lib/resolveLocale";
 
-export default function ImpressumRedirect() {
-  permanentRedirect("/en/impressum");
+export default async function ImpressumRedirect() {
+  const locale = await resolveLocale();
+  permanentRedirect(`/${locale}/impressum`);
 }
