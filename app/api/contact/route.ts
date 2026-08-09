@@ -18,7 +18,7 @@ function isRateLimited(ip: string): boolean {
 }
 
 function isValidEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  return /^[^\s@]+@[^\s@.]+\.[^\s@]+$/.test(email);
 }
 
 export async function POST(request: NextRequest) {
