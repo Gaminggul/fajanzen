@@ -50,7 +50,7 @@ export default async function ImpressumPage({ params }: PageProps) {
 
       <section className="space-y-4 text-sm leading-relaxed text-slate-300">
         <p>
-          <strong>Angaben gemäß § 5 TMG</strong>
+          <strong>Angaben gemäß § 5 DDG</strong>
         </p>
         <p>
           Noel Janzen
