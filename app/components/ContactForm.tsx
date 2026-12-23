@@ -3,54 +3,20 @@
 import { useState, type FormEvent } from "react";
 import { FaGithub, FaInstagram } from "react-icons/fa";
 
-type ContactFormCopy = {
-  nameLabel: string;
-  emailLabel: string;
-  messageLabel: string;
-  messagePlaceholder: string;
-  submitLabel: string;
-  sendingLabel: string;
-  orDirect: string;
-  nameRequired: string;
-  emailRequired: string;
-  emailInvalid: string;
-  messageRequired: string;
-  messageMinLength: string;
-  submitted: string;
-  submitFallback: string;
-};
+import { CONTACT_EMAIL, limits, validateContact } from "@/lib/contact";
+import type { TRANSLATIONS } from "@/lib/site";
 
-function isValidEmail(email: string) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
+export type ContactFormCopy = typeof TRANSLATIONS[keyof typeof TRANSLATIONS]["contact"]["form"];
 
 export default function ContactForm({ copy }: { copy: ContactFormCopy }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [company, setCompany] = useState("");
-  const [errors, setErrors] = useState<{
-    name?: string;
-    email?: string;
-    message?: string;
-  }>({});
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "fallback">("idle");
-
-  function validate() {
-    const next: typeof errors = {};
-    if (!name.trim()) next.name = copy.nameRequired;
-    if (!email.trim()) {
-      next.email = copy.emailRequired;
-    } else if (!isValidEmail(email)) {
-      next.email = copy.emailInvalid;
-    }
-    if (!message.trim()) {
-      next.message = copy.messageRequired;
-    } else if (message.trim().length < 10) {
-      next.message = copy.messageMinLength;
-    }
-    return next;
-  }
+  const [errors, setErrors] = useState<ReturnType<typeof validateContact>>({});
+  const [status, setStatus] = useState<
+    "idle" | "sending" | "submitted" | "submitFallback" | "rateLimited" | "invalidInput"
+  >("idle");
 
   function openMailtoFallback() {
     const subject = encodeURIComponent(
@@ -61,12 +27,12 @@ export default function ContactForm({ copy }: { copy: ContactFormCopy }) {
         .filter(Boolean)
         .join("\n"),
     );
-    window.location.href = `mailto:noel@fajanzen.de?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
   }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    const next = validate();
+    const next = validateContact({ name, email, message });
     if (Object.keys(next).length > 0) {
       setErrors(next);
       return;
@@ -80,11 +46,12 @@ export default function ContactForm({ copy }: { copy: ContactFormCopy }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, message, company }),
       });
-      if (!res.ok) throw new Error("send_failed");
-      setStatus("sent");
+      if (res.ok) setStatus("submitted");
+      else if (res.status === 429) setStatus("rateLimited");
+      else if (res.status === 400 || res.status === 413) setStatus("invalidInput");
+      else setStatus("submitFallback");
     } catch {
-      openMailtoFallback();
-      setStatus("fallback");
+      setStatus("submitFallback");
     }
   }
 
@@ -93,12 +60,14 @@ export default function ContactForm({ copy }: { copy: ContactFormCopy }) {
 
   return (
     <div>
-      {(status === "sent" || status === "fallback") && (
-        <p
-          role="status"
-          className="mb-6 rounded-xl border border-emerald-200/30 bg-emerald-200/10 px-4 py-3 text-sm text-emerald-200"
-        >
-          {status === "sent" ? copy.submitted : copy.submitFallback}
+      {status !== "idle" && status !== "sending" && (
+        <p role="status" className={status === "submitted" ? "text-emerald-200" : "text-amber-200"}>
+          {copy[status]}
+          {status !== "submitted" && (
+            <button type="button" className="ml-2 underline" onClick={openMailtoFallback}>
+              {copy.writeEmail}
+            </button>
+          )}
         </p>
       )}
       <form onSubmit={handleSubmit} className="mt-8 space-y-4" noValidate>
@@ -124,8 +93,11 @@ export default function ContactForm({ copy }: { copy: ContactFormCopy }) {
               type="text"
               id="contact-name"
               autoComplete="name"
+              maxLength={limits.name}
+              readOnly={status === "sending"}
               value={name}
               onChange={(e) => {
+                setStatus("idle");
                 setName(e.target.value);
                 if (errors.name) setErrors((p) => ({ ...p, name: undefined }));
               }}
@@ -135,7 +107,7 @@ export default function ContactForm({ copy }: { copy: ContactFormCopy }) {
             />
             {errors.name && (
               <p id="error-name" role="alert" className="mt-1 text-xs text-red-400">
-                {errors.name}
+                {copy[errors.name]}
               </p>
             )}
           </div>
@@ -150,8 +122,11 @@ export default function ContactForm({ copy }: { copy: ContactFormCopy }) {
               type="email"
               id="contact-email"
               autoComplete="email"
+              maxLength={limits.email}
+              readOnly={status === "sending"}
               value={email}
               onChange={(e) => {
+                setStatus("idle");
                 setEmail(e.target.value);
                 if (errors.email) setErrors((p) => ({ ...p, email: undefined }));
               }}
@@ -161,7 +136,7 @@ export default function ContactForm({ copy }: { copy: ContactFormCopy }) {
             />
             {errors.email && (
               <p id="error-email" role="alert" className="mt-1 text-xs text-red-400">
-                {errors.email}
+                {copy[errors.email]}
               </p>
             )}
           </div>
@@ -176,8 +151,11 @@ export default function ContactForm({ copy }: { copy: ContactFormCopy }) {
           <textarea
             id="contact-message"
             rows={4}
+            maxLength={limits.message}
+            readOnly={status === "sending"}
             value={message}
             onChange={(e) => {
+              setStatus("idle");
               setMessage(e.target.value);
               if (errors.message) setErrors((p) => ({ ...p, message: undefined }));
             }}
@@ -188,7 +166,7 @@ export default function ContactForm({ copy }: { copy: ContactFormCopy }) {
           />
           {errors.message && (
             <p id="error-message" role="alert" className="mt-1 text-xs text-red-400">
-              {errors.message}
+              {copy[errors.message]}
             </p>
           )}
         </div>
@@ -206,10 +184,10 @@ export default function ContactForm({ copy }: { copy: ContactFormCopy }) {
           <span className="text-sm text-slate-400">
             {copy.orDirect}{" "}
             <a
-              href="mailto:noel@fajanzen.de"
+              href={`mailto:${CONTACT_EMAIL}`}
               className="text-emerald-200 transition hover:text-amber-200"
             >
-              noel@fajanzen.de
+              {CONTACT_EMAIL}
             </a>
           </span>
         </div>

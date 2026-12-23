@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Starfield from "./Starfield";
-import ContactForm from "./ContactForm";
+import ContactForm, { type ContactFormCopy } from "./ContactForm";
 import LocaleSwitcher from "./LocaleSwitcher";
 import ScrollRevealInit from "./ScrollRevealInit";
 import type { Locale } from "@/lib/locale";
@@ -48,22 +48,7 @@ type ServicesCopy = {
     subtitle: string;
     ctaPrimary: string;
     ctaSecondary: string;
-    form: {
-      nameLabel: string;
-      emailLabel: string;
-      messageLabel: string;
-      messagePlaceholder: string;
-      submitLabel: string;
-      sendingLabel: string;
-      orDirect: string;
-      nameRequired: string;
-      emailRequired: string;
-      emailInvalid: string;
-      messageRequired: string;
-      messageMinLength: string;
-      submitted: string;
-      submitFallback: string;
-    };
+    form: ContactFormCopy;
   };
 };
 

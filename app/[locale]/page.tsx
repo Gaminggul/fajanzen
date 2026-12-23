@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from "@/lib/contact";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import HomePage from "../components/HomePage";
@@ -107,7 +108,7 @@ export default async function Page({ params }: PageProps) {
         "@id": `${BASE_URL}/#person`,
         name: "Noel Janzen",
         url: BASE_URL,
-        email: "mailto:noel@fajanzen.de",
+        email: `mailto:${CONTACT_EMAIL}`,
         jobTitle: seo.jobTitle,
         knowsAbout: ["Web Development", "React", "TypeScript", "Automation"],
         sameAs: [

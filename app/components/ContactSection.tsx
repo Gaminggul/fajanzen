@@ -1,5 +1,6 @@
 "use client";
 
+import { CONTACT_EMAIL } from "@/lib/contact";
 import { useState } from "react";
 import type { IconType } from "react-icons";
 import { FaEnvelope, FaGithub, FaInstagram } from "react-icons/fa";
@@ -17,7 +18,7 @@ const contacts: Array<{
   value: string;
   type: "copy" | "link";
 }> = [
-  { icon: FaEnvelope, label: "Email", value: "noel@fajanzen.de", type: "copy" },
+  { icon: FaEnvelope, label: "Email", value: CONTACT_EMAIL, type: "copy" },
   {
     icon: FaGithub,
     label: "GitHub",

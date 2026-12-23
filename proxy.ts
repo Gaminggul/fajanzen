@@ -13,16 +13,16 @@ import {
 const LOCALE_MAX_AGE = 60 * 60 * 24 * 365;
 
 function detectLocale(request: NextRequest): Locale {
+  const acceptLocale = getLocaleFromAcceptLanguage(
+    request.headers.get("accept-language"),
+  );
+  if (acceptLocale) return acceptLocale;
+
   const geo = (request as NextRequest & { geo?: { country?: string | null } })
     .geo;
   const country = geo?.country ?? request.headers.get("x-vercel-ip-country");
   const countryLocale = getLocaleFromCountry(country);
   if (countryLocale) return countryLocale;
-
-  const acceptLocale = getLocaleFromAcceptLanguage(
-    request.headers.get("accept-language"),
-  );
-  if (acceptLocale) return acceptLocale;
 
   return DEFAULT_LOCALE;
 }
@@ -49,20 +49,10 @@ export function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set(LOCALE_HEADER, locale);
 
-  if (host.startsWith("test.")) {
-    const res = NextResponse.next({ request: { headers: requestHeaders } });
-    res.headers.set("X-Robots-Tag", "noindex, nofollow");
-    if (shouldSetCookie) {
-      res.cookies.set(LOCALE_COOKIE, locale, {
-        path: "/",
-        maxAge: LOCALE_MAX_AGE,
-        sameSite: "lax",
-      });
-    }
-    return res;
-  }
-
   const res = NextResponse.next({ request: { headers: requestHeaders } });
+  if (host.startsWith("test.")) {
+    res.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
   if (shouldSetCookie) {
     res.cookies.set(LOCALE_COOKIE, locale, {
       path: "/",

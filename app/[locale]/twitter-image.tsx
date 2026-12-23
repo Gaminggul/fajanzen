@@ -2,7 +2,7 @@ import { SEO } from "@/lib/site";
 import { isLocale } from "@/lib/locale";
 import { generateOGImage, size } from "@/lib/og";
 
-export const runtime = "edge";
+export const runtime = "nodejs";
 
 export { size };
 

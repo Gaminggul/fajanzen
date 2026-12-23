@@ -1,7 +1,7 @@
 import { SEO } from "@/lib/site";
 import { generateOGImage, size } from "@/lib/og";
 
-export const runtime = "edge";
+export const runtime = "nodejs";
 
 export { size };
 

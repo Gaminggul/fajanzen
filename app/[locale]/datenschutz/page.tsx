@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from "@/lib/contact";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale, SUPPORTED_LOCALES } from "@/lib/locale";
@@ -63,10 +64,10 @@ export default async function DatenschutzPage({ params }: PageProps) {
           <br />
           E-Mail:{" "}
           <a
-            href="mailto:noel@fajanzen.de"
+            href={`mailto:${CONTACT_EMAIL}`}
             className="text-emerald-200 hover:text-amber-200"
           >
-            noel@fajanzen.de
+            {CONTACT_EMAIL}
           </a>
         </p>
 
@@ -138,10 +139,10 @@ export default async function DatenschutzPage({ params }: PageProps) {
           Aufbewahrungspflicht besteht. Hierzu genügt eine formlose Mitteilung
           per E-Mail an{" "}
           <a
-            href="mailto:noel@fajanzen.de"
+            href={`mailto:${CONTACT_EMAIL}`}
             className="text-emerald-200 hover:text-amber-200"
           >
-            noel@fajanzen.de
+            {CONTACT_EMAIL}
           </a>
           .
         </p>

@@ -31,10 +31,12 @@ export function useScrollReveal(key: string) {
           }
         });
       },
-      { threshold: 0.2, rootMargin: "0px 0px -10% 0px" },
+      { threshold: 0 },
     );
 
     elements.forEach((el) => {
+      if (el.getBoundingClientRect().top < window.innerHeight) return;
+      el.classList.add("reveal-up");
       const delay = el.dataset.delay;
       if (delay) {
         el.style.transitionDelay = `${delay}ms`;
@@ -42,13 +44,12 @@ export function useScrollReveal(key: string) {
       observer.observe(el);
     });
 
-    const fallbackTimer = window.setTimeout(() => {
-      elements.forEach((el) => el.classList.add("is-visible"));
-    }, 1200);
-
     return () => {
-      window.clearTimeout(fallbackTimer);
       observer.disconnect();
+      elements.forEach((el) => {
+        el.classList.remove("reveal-up", "is-visible");
+        el.style.removeProperty("transition-delay");
+      });
     };
   }, [key]);
 }

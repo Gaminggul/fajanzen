@@ -54,22 +54,16 @@ export function getLocaleFromAcceptLanguage(
     return null;
   }
 
-  const candidates = header
-    .split(",")
-    .map((entry) => entry.split(";")[0]?.trim().toLowerCase())
-    .filter(Boolean) as string[];
-
-  for (const candidate of candidates) {
-    if (candidate.startsWith("de")) {
-      return "de";
-    }
-    if (candidate.startsWith("ru")) {
-      return "ru";
-    }
-    if (candidate.startsWith("en")) {
-      return "en";
+  let best: Locale | null = null;
+  let weight = 0;
+  for (const entry of header.split(",")) {
+    const [tag, quality] = entry.toLowerCase().split(";").map(part => part.trim());
+    const locale = tag.split("-")[0];
+    const q = quality === undefined ? 1 : Number(quality.replace(/^q=/, ""));
+    if (isLocale(locale) && q > weight && q <= 1) {
+      best = locale;
+      weight = q;
     }
   }
-
-  return null;
+  return best;
 }
