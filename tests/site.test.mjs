@@ -36,10 +36,17 @@ test("local limit isolates clients and frees expired capacity", () => {
 });
 
 test("shared limit checks the Redis count and rejects invalid responses", async t => {
+  const original = process.env;
+  process.env = { ...original };
+  t.after(() => { process.env = original; });
+  delete process.env.KV_REST_API_URL;
+  delete process.env.KV_REST_API_TOKEN;
   process.env.UPSTASH_REDIS_REST_URL = "https://redis.example";
   process.env.UPSTASH_REDIS_REST_TOKEN = "test";
   let result = 5;
-  t.mock.method(globalThis, "fetch", async (_, options) => {
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    assert.equal(url, result === 5 ? "https://redis.example" : "https://kv.example");
+    assert.equal(options.headers.Authorization, result === 5 ? "Bearer test" : "Bearer kv-test");
     const [command, , , key, ttl] = JSON.parse(options.body);
     assert.equal(command, "EVAL");
     assert.equal(ttl, 600);
@@ -47,6 +54,9 @@ test("shared limit checks the Redis count and rejects invalid responses", async 
     return Response.json({ result });
   });
   assert.equal(await isRateLimited("127.0.0.1"), false);
+  process.env.KV_REST_API_URL = "https://kv.example";
+  await assert.rejects(isRateLimited("127.0.0.1"), /Incomplete/);
+  process.env.KV_REST_API_TOKEN = "kv-test";
   result++;
   assert.equal(await isRateLimited("127.0.0.1"), true);
   result = null;

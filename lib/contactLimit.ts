@@ -27,8 +27,12 @@ const increment = `
 `;
 
 export async function isRateLimited(ip: string) {
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  // Keep credentials paired when both integration and manual settings exist.
+  const kvUrl = process.env.KV_REST_API_URL;
+  const kvToken = process.env.KV_REST_API_TOKEN;
+  const [url, token] = kvUrl || kvToken
+    ? [kvUrl, kvToken]
+    : [process.env.UPSTASH_REDIS_REST_URL, process.env.UPSTASH_REDIS_REST_TOKEN];
   if (!url && !token) return local(ip);
   if (!url || !token) throw new Error("Incomplete Redis settings");
 
