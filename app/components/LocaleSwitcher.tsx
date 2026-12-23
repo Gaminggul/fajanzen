@@ -1,7 +1,4 @@
-"use client";
-
-import { useRouter } from "next/navigation";
-import { type Locale, LOCALE_OPTIONS, handleLocaleChange } from "@/lib/locale";
+import { type Locale, LOCALE_OPTIONS } from "@/lib/locale";
 
 export default function LocaleSwitcher({
   locale,
@@ -10,8 +7,6 @@ export default function LocaleSwitcher({
   locale: Locale;
   path?: string;
 }) {
-  const router = useRouter();
-
   return (
     <div
       className="flex justify-center gap-2 md:justify-end"
@@ -21,13 +16,11 @@ export default function LocaleSwitcher({
       {LOCALE_OPTIONS.map((option) => {
         const isActive = locale === option.value;
         return (
-          <button
+          <a
             key={option.value}
-            type="button"
-            onClick={() =>
-              handleLocaleChange(option.value, locale, path, router.push)
-            }
-            aria-pressed={isActive}
+            href={`/${option.value}${path}`}
+            hrefLang={option.value}
+            aria-current={isActive ? "page" : undefined}
             className={`rounded-full border px-3 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.2em] transition ${
               isActive
                 ? "border-emerald-200/70 bg-emerald-200/20 text-emerald-100"
@@ -35,7 +28,7 @@ export default function LocaleSwitcher({
             }`}
           >
             {option.label}
-          </button>
+          </a>
         );
       })}
     </div>

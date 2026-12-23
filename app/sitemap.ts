@@ -3,7 +3,6 @@ import { SUPPORTED_LOCALES } from "@/lib/locale";
 
 const baseUrl =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://fajanzen.de";
-const lastModified = new Date("2026-01-30");
 
 const LANG_TAG: Record<string, string> = {
   de: "de-DE",
@@ -24,14 +23,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...SUPPORTED_LOCALES.map((loc) => ({
       url: `${baseUrl}/${loc}`,
-      lastModified,
       changeFrequency: "weekly" as const,
       priority: 1,
       alternates: localeAlternates(""),
     })),
     ...SUPPORTED_LOCALES.map((loc) => ({
       url: `${baseUrl}/${loc}/services`,
-      lastModified,
       changeFrequency: "weekly" as const,
       priority: 0.8,
       alternates: localeAlternates("/services"),

@@ -8,7 +8,8 @@ export { size };
 
 export const contentType = "image/png";
 
-export default function Image({ params }: { params: { locale: string } }) {
-  const locale = isLocale(params.locale) ? params.locale : "en";
+export default async function Image({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: value } = await params;
+  const locale = isLocale(value) ? value : "en";
   return generateOGImage(SEO[locale].tagline);
 }

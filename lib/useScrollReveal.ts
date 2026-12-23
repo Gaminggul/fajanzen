@@ -34,8 +34,11 @@ export function useScrollReveal(key: string) {
       { threshold: 0 },
     );
 
-    elements.forEach((el) => {
-      if (el.getBoundingClientRect().top < window.innerHeight) return;
+    // Finish layout reads before adding classes and changing inline styles.
+    const pending = elements.filter(
+      (el) => el.getBoundingClientRect().top >= window.innerHeight,
+    );
+    pending.forEach((el) => {
       el.classList.add("reveal-up");
       const delay = el.dataset.delay;
       if (delay) {
@@ -46,7 +49,7 @@ export function useScrollReveal(key: string) {
 
     return () => {
       observer.disconnect();
-      elements.forEach((el) => {
+      pending.forEach((el) => {
         el.classList.remove("reveal-up", "is-visible");
         el.style.removeProperty("transition-delay");
       });

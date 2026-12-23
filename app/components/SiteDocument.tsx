@@ -1,15 +1,13 @@
-import "./globals.css";
+import "../globals.css";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { IBM_Plex_Sans, Space_Grotesk } from "next/font/google";
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
 import { SEO } from "@/lib/site";
-import { LangSync } from "@/lib/LangSync";
-import { isLocale, DEFAULT_LOCALE, LOCALE_HEADER } from "@/lib/locale";
+import type { Locale } from "@/lib/locale";
 
 const bodyFont = IBM_Plex_Sans({
-  subsets: ["latin", "cyrillic"],
+  subsets: ["latin"],
   weight: ["400", "600"],
   variable: "--font-body",
   display: "swap",
@@ -53,36 +51,24 @@ export const viewport: Viewport = {
   themeColor: "#050806",
 };
 
-export default async function RootLayout({
+export default function SiteDocument({
   children,
+  lang,
 }: {
   children: React.ReactNode;
+  lang: Locale;
 }) {
-  const headerStore = await headers();
-  const localeHeader = headerStore.get(LOCALE_HEADER);
-  const lang = isLocale(localeHeader) ? localeHeader : DEFAULT_LOCALE;
-
   return (
     <html lang={lang}>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
-      </head>
       <body
         className={`${bodyFont.variable} ${displayFont.variable} overflow-x-hidden bg-[#050806] text-slate-100`}
       >
         <a href="#content" className="skip-link">
-          Skip to content
+          {{ de: "Zum Inhalt", en: "Skip to content", ru: "К содержанию" }[lang]}
         </a>
         <div className="w-full">{children}</div>
-        <Analytics />
-        <SpeedInsights />
-        <LangSync />
+        {process.env.VERCEL && <Analytics />}
+        {process.env.VERCEL && <SpeedInsights />}
       </body>
     </html>
   );

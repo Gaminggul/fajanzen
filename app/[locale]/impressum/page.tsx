@@ -1,17 +1,11 @@
 import { CONTACT_EMAIL } from "@/lib/contact";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { isLocale, SUPPORTED_LOCALES } from "@/lib/locale";
+import { isLocale } from "@/lib/locale";
 
 type PageProps = {
   params: Promise<{ locale: string }>;
 };
-
-export function generateStaticParams() {
-  return SUPPORTED_LOCALES.map((locale) => ({ locale }));
-}
-
-export const dynamicParams = false;
 
 const NOTE: Record<string, string> = {
   en: "This legal notice (Impressum) is required by German law and is provided in German.",
@@ -37,6 +31,7 @@ export default async function ImpressumPage({ params }: PageProps) {
 
   return (
     <main
+      lang="de"
       id="content"
       tabIndex={-1}
       className="min-h-screen max-w-3xl mx-auto px-6 py-16 text-slate-200"
@@ -44,7 +39,7 @@ export default async function ImpressumPage({ params }: PageProps) {
       <h1 className="font-display text-3xl text-white mb-6">Impressum</h1>
 
       {note && (
-        <p className="mb-8 rounded-xl border border-emerald-200/20 bg-emerald-200/5 px-4 py-3 text-sm text-slate-400">
+        <p lang={locale} className="mb-8 rounded-xl border border-emerald-200/20 bg-emerald-200/5 px-4 py-3 text-sm text-slate-400">
           {note}
         </p>
       )}
@@ -69,7 +64,7 @@ export default async function ImpressumPage({ params }: PageProps) {
           E-Mail:{" "}
           <a
             href={`mailto:${CONTACT_EMAIL}`}
-            className="text-emerald-200 hover:text-amber-200"
+            className="text-emerald-200 underline underline-offset-4 hover:text-amber-200"
           >
             {CONTACT_EMAIL}
           </a>

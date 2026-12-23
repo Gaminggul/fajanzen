@@ -10,19 +10,13 @@ import {
   SERVICES_SEO,
   TRANSLATIONS,
 } from "@/lib/site";
-import { isLocale, SUPPORTED_LOCALES } from "@/lib/locale";
+import { isLocale } from "@/lib/locale";
 
 type PageProps = {
   params: Promise<{
     locale: string;
   }>;
 };
-
-export function generateStaticParams() {
-  return SUPPORTED_LOCALES.map((locale) => ({ locale }));
-}
-
-export const dynamicParams = false;
 
 const SERVICE_ALTERNATES = Object.fromEntries(
   Object.entries(LANGUAGE_ALTERNATES).map(([key, value]) => [
@@ -47,7 +41,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const alternateLocales = Object.values(OG_LOCALE).filter(
     (entry) => entry !== OG_LOCALE[locale],
   );
-  const ogImage = `${BASE_URL}/${locale}/opengraph-image`;
+  const ogImage = `${BASE_URL}/${locale}/services/opengraph-image`;
 
   return {
     title: seo.title,
@@ -106,7 +100,7 @@ export default async function Page({ params }: PageProps) {
   const copy = SERVICES[locale];
   const footer = TRANSLATIONS[locale].footer;
   const seo = SERVICES_SEO[locale];
-  const ogImage = `${BASE_URL}/${locale}/opengraph-image`;
+  const ogImage = `${BASE_URL}/${locale}/services/opengraph-image`;
 
   const jsonLd = {
     "@context": "https://schema.org",

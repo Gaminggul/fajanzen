@@ -6,7 +6,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: var(--header-height, 5rem);
 }
 
 body {
@@ -58,7 +58,6 @@ body {
   opacity: 0;
   transform: translateY(18px);
   transition: opacity 0.7s ease, transform 0.7s ease;
-  will-change: opacity, transform;
 }
 
 .reveal-up.is-visible {
@@ -127,6 +126,10 @@ body {
   opacity: 0.8;
   box-shadow: 0 0 12px rgba(94, 242, 214, 0.35);
   animation: starAnimation linear infinite;
+}
+
+.stars-background.paused .star {
+  animation-play-state: paused;
 }
 
 @keyframes starAnimation {

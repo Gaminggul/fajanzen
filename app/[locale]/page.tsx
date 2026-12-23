@@ -10,19 +10,13 @@ import {
   SEO,
   TRANSLATIONS,
 } from "@/lib/site";
-import { isLocale, SUPPORTED_LOCALES } from "@/lib/locale";
+import { isLocale } from "@/lib/locale";
 
 type PageProps = {
   params: Promise<{
     locale: string;
   }>;
 };
-
-export function generateStaticParams() {
-  return SUPPORTED_LOCALES.map((locale) => ({ locale }));
-}
-
-export const dynamicParams = false;
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale } = await params;

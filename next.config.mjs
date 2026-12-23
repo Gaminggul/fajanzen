@@ -1,6 +1,10 @@
 /** @type {import('next').NextConfig} */
 const securityHeaders = [
   {
+    key: "Content-Security-Policy",
+    value: "base-uri 'none'; object-src 'none'; frame-ancestors 'self'; form-action 'self'",
+  },
+  {
     key: "X-DNS-Prefetch-Control",
     value: "on",
   },
@@ -23,6 +27,7 @@ const securityHeaders = [
 ];
 
 const nextConfig = {
+  experimental: { globalNotFound: true },
   reactStrictMode: true,
   turbopack: {
     root: import.meta.dirname,
